@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPMB 2026 - Sistem Penerimaan Murid Baru</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body { overflow-x: hidden; }
+    
+    /* Core Styles */
+    .gradient-bg { background: linear-gradient(135deg, #ffffff 0%, #f8fbff 25%, #f0f7ff 50%, #e8f3ff 75%, #dff0ff 100%); }
+    .gradient-header { background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); border: 1px solid #e8f1ff; box-shadow: 0 8px 32px rgba(0, 102, 204, 0.08); border-radius: 1.5rem; }
+    .glass-dark { background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.15); }
+    
+    /* Buttons */
+    .btn-primary { background: linear-gradient(135deg, #ff8c00 0%, #ff6b00 100%); box-shadow: 0 6px 20px rgba(255, 140, 0, 0.3); transition: all 0.3s ease; }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #ff7700 0%, #ff5500 100%); transform: translateY(-2px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-success { background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%); box-shadow: 0 6px 20px rgba(0, 102, 204, 0.3); transition: all 0.3s ease; }
+    .btn-success:hover:not(:disabled) { background: linear-gradient(135deg, #0055aa 0%, #003d7a 100%); transform: translateY(-2px); }
+    .btn-success:disabled { opacity: 0.6; cursor: not-allowed; }
+    
+    /* Forms */
+    .input-field { transition: all 0.3s ease; border: 2px solid #dce8f8; background: #fafbff; padding: 0.75rem 1rem; font-size: 1rem; width: 100%; border-radius: 0.75rem; }
+    .input-field:focus { border-color: #ff8c00; box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.1); background: #ffffff; outline: none; }
+    .input-field.error { border-color: #dc2626; background: #fee2e2; }
+    
+    /* Cards */
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0, 102, 204, 0.15); }
+    
+    /* Patterns */
+    .pattern-bg { background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230066cc' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    
+    /* Toast */
+    .toast { animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    
+    /* Tabs */
+    .nav-tabs { display: flex; border-bottom: 2px solid #e5e7eb; overflow-x: auto; }
+    .nav-tab { padding: 1rem 1.5rem; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 500; color: #6b7280; transition: all 0.3s; white-space: nowrap; font-size: 0.95rem; }
+    .nav-tab.active { color: #ff8c00; border-bottom-color: #ff8c00; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Badges */
+    .badge-orange { background: #fff3e0; color: #ff8c00; padding: 0.5rem 1rem; border-radius: 1rem; font-size: 0.85rem; font-weight: 600; }
+    .badge-blue { background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); color: #0052a3; padding: 0.5rem 1rem; border-radius: 1rem; font-size: 0.85rem; font-weight: 600; }
+    
+    /* Colors */
+    .accent-orange { color: #ff8c00; }
+    .text-blue-dark { color: #0052a3; }
+    
+    /* Typography */
+    .spmb-title { font-size: 3.5rem; font-weight: 900; letter-spacing: -0.02em; background: linear-gradient(135deg, #ffffff 0%, #f0f8ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-transform: uppercase; line-height: 1.1; }
+    .spmb-box { background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%); border: 4px solid #ff8c00; border-radius: 1.5rem; padding: 3rem; box-shadow: 0 20px 60px rgba(0, 82, 163, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1); transition: all 0.3s ease; }
+    .spmb-box:hover { transform: scale(1.02); }
+    
+    /* Logo */
+    .logo-container { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 48px; }
+    
+    /* Admin Zone */
+    .admin-zone { position: fixed; bottom: 20px; left: 20px; z-index: 40; width: 40px; height: 40px; }
+    .admin-btn { display: flex; align-items: center; gap: 6px; opacity: 0; visibility: hidden; transform: scale(0.4) translateX(-15px); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; }
+    .admin-zone:hover .admin-btn { opacity: 1; visibility: visible; transform: scale(1) translateX(0); pointer-events: auto; }
+    .admin-btn-inner { background: rgba(255, 255, 255, 0.85); overflow: hidden; border-radius: 50px; padding: 6px 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); transition: all 0.4s ease; white-space: nowrap; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.95); }
+    .admin-zone:hover .admin-btn-inner:hover { transform: translateY(-2px) scale(1.05); }
+    .admin-btn span { color: #666; font-size: 0.75rem; font-weight: 600; }
+    .admin-zone::after { content: '👤'; position: absolute; bottom: 0; left: 0; font-size: 20px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.7); border-radius: 50%; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); transition: all 0.4s ease; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.9); }
+    .admin-zone:hover::after { transform: scale(1.1); opacity: 0; visibility: hidden; }
+    
+    /* Text */
+    .text-justify-rapi { text-align: justify; word-break: break-word; }
+    
+    /* Status Badges */
+    .status-badge-pending { background: #fef3c7; color: #92400e; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    .status-badge-approved { background: #dcfce7; color: #166534; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    .status-badge-rejected { background: #fee2e2; color: #991b1b; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    
+    /* Loading */
+    .loading-spinner { border: 4px solid #f3f4f6; border-top-color: #ff8c00; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Steps */
+    .step-indicator { display: flex; flex-direction: column; align-items: center; }
+    
+    /* Modal */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+    .modal-content { background: white; border-radius: 2rem; padding: 2rem; max-width: 600px; max-height: 90%; overflow-y: auto; width: 100%; }
+    
+    /* Errors */
+    .error-message { color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem; display: none; }
+    .error-message.show { display: block; }
+    
+    /* Tables */
+    .data-table-container { overflow-x: auto; max-height: 600px; overflow-y: auto; }
+    .data-table-sticky { position: sticky; top: 0; background: #f9fafb; z-index: 10; }
+    
+    /* Jurusan Cards */
+    .jurusan-card-wrapper { display: flex; flex-direction: column; height: 100%; }
+    .jurusan-card-inner { display: flex; flex-direction: column; height: 100%; border-radius: 1.5rem; overflow: hidden; background: white; box-shadow: 0 8px 32px rgba(0, 102, 204, 0.08); border: 1px solid #e8f1ff; transition: all 0.3s ease; }
+    .jurusan-card-inner:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(0, 102, 204, 0.15); }
+    .jurusan-header { min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1.5rem 1rem; text-align: center; color: white; }
+    .jurusan-header-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .jurusan-header-title { font-size: 0.95rem; font-weight: 700; line-height: 1.4; }
+    .jurusan-body { flex: 1; display: flex; flex-direction: column; padding: 1.5rem; gap: 1rem; justify-content: center; }
+    .jurusan-desc { font-size: 0.87rem; color: #4b5563; line-height: 1.6; }
+    
+    /* Responsive Tablet */
+    @media (max-width: 768px) {
+      .spmb-title { font-size: 2.5rem; }
+      .spmb-box { padding: 2rem; border-width: 3px; }
+      .nav-tab { padding: 0.75rem 1rem; font-size: 0.85rem; }
+      .modal-content { padding: 1.5rem; }
+      .input-field { font-size: 16px; padding: 0.65rem 0.875rem; }
+      .jurusan-header-icon { font-size: 2rem; }
+      .jurusan-header-title { font-size: 0.85rem; }
+      .logo-container { width: 60px; height: 60px; font-size: 36px; }
+    }
+    
+    /* Responsive Mobile */
+    @media (max-width: 480px) {
+      .spmb-title { font-size: 1.8rem; }
+      .spmb-box { padding: 1.5rem; border-width: 2px; }
+      .nav-tab { padding: 0.6rem 0.8rem; font-size: 0.75rem; }
+      .modal-content { padding: 1rem; border-radius: 1.5rem; }
+      .input-field { font-size: 16px; padding: 0.65rem 0.875rem; }
+      .glass-card { border-radius: 1rem; }
+      .jurusan-header-icon { font-size: 1.8rem; }
+      .jurusan-header-title { font-size: 0.75rem; }
+      .btn-primary, .btn-success { padding: 0.65rem 1.25rem !important; font-size: 0.9rem !important; }
+      .admin-zone { bottom: 15px; left: 15px; }
+      .admin-btn span { font-size: 0.65rem; }
+      .logo-container { width: 52px; height: 52px; font-size: 32px; }
+    }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full gradient-bg pattern-bg overflow-auto" id="main-body">
+  <div id="app" class="min-h-full">
+   <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+   <div id="modal-container"></div>
+   <div class="admin-zone">
+    <button onclick="showPage('login')" class="admin-btn px-3 py-2 text-gray-700 font-medium rounded-full flex items-center space-x-1 admin-btn-inner hover:bg-white"> <span class="text-xs">👤</span><span class="text-xs">Admin</span> </button>
+   </div>
+   <nav id="navbar" class="fixed top-0 left-0 right-0 z-40 glass-dark border-b border-white/10">
+    <div class="w-full px-2 sm:px-6 lg:px-8">
+     <div class="flex justify-between items-center h-20 sm:h-20">
+      <div class="flex items-center gap-2 sm:gap-4 cursor-pointer flex-1 min-w-0" onclick="showPage('home')">
+       <div class="logo-container flex-shrink-0">
+        🏫
+       </div><span id="nav-school-name" class="text-white font-extrabold text-xs sm:text-sm lg:text-lg truncate">SMKS Harapan Pangkalan Bun</span>
+      </div>
+      <div class="hidden md:flex items-center gap-2 lg:gap-4">
+       <button onclick="showPage('home')" class="nav-link px-4 lg:px-6 py-2 lg:py-3 text-white font-bold hover:bg-white/10 rounded-lg transition-all text-sm lg:text-base">Beranda</button> <button onclick="showPage('info')" class="nav-link px-4 lg:px-6 py-2 lg:py-3 text-white font-bold hover:bg-white/10 rounded-lg transition-all text-sm lg:text-base">Info</button> <button onclick="showPage('jurusan')" class="nav-link px-4 lg:px-6 py-2 lg:py-3 text-white font-bold hover:bg-white/10 rounded-lg transition-all text-sm lg:text-base">Jurusan</button> <button onclick="showPage('register')" class="nav-link px-5 lg:px-7 py-2 lg:py-3 btn-primary text-white rounded-lg hover:shadow-lg transition-all font-bold text-sm lg:text-base">Daftar</button>
+      </div><button onclick="toggleMobileMenu()" class="md:hidden text-white p-2 flex-shrink-0">
+       <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button>
+     </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-gradient-to-b from-slate-800 to-slate-900 border-t border-white/10">
+     <div class="px-4 py-3 space-y-2">
+      <button onclick="showPage('home'); toggleMobileMenu();" class="w-full text-left px-4 py-3 text-white font-bold hover:bg-white/10 rounded-lg text-sm">Beranda</button> <button onclick="showPage('info'); toggleMobileMenu();" class="w-full text-left px-4 py-3 text-white font-bold hover:bg-white/10 rounded-lg text-sm">Info Sekolah</button> <button onclick="showPage('jurusan'); toggleMobileMenu();" class="w-full text-left px-4 py-3 text-white font-bold hover:bg-white/10 rounded-lg text-sm">Jurusan</button> <button onclick="showPage('register'); toggleMobileMenu();" class="w-full text-left px-4 py-3 btn-primary text-white rounded-lg font-bold text-sm">Daftar Sekarang</button>
+     </div>
+    </div>
+   </nav>
+   <div id="page-home" class="page pt-16 sm:pt-20 pattern-bg" style="background: linear-gradient(135deg, #ffffff 0%, #f8fbff 25%, #f0f7ff 50%, #e8f3ff 75%, #dff0ff 100%);">
+    <section class="min-h-screen flex items-center justify-center px-4 py-12 sm:py-20">
+     <div class="w-full max-w-6xl mx-auto text-center">
+      <div class="mb-8 inline-block transform hover:scale-105 transition-transform duration-300">
+       <div class="spmb-box">
+        <h2 class="spmb-title mb-0">SPMB 2026</h2>
+       </div>
+      </div>
+      <p id="hero-school-name" class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-blue-dark mb-2 sm:mb-3 leading-tight">SMKS Harapan Pangkalan Bun</p>
+      <p class="text-lg sm:text-xl md:text-2xl font-bold text-blue-dark mb-2">Sistem Penerimaan Murid Baru</p>
+      <p class="text-base sm:text-lg md:text-xl text-gray-600 mb-6 sm:mb-8 max-w-3xl mx-auto px-2">Mencetak Generasi Unggul, Berkarakter, dan Siap Kerja di Era Digital</p>
+      <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-12 sm:mb-16">
+       <button onclick="showPage('register')" class="btn-primary px-6 sm:px-8 py-3 sm:py-4 text-white font-semibold rounded-2xl shadow-lg transition-all transform hover:scale-105 text-sm sm:text-base"> <span class="flex items-center justify-center space-x-2"> <span>Daftar Sekarang</span>
+         <svg class="w-4 sm:w-5 h-4 sm:h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+         </svg></span> </button> <button onclick="showPage('info')" class="px-6 sm:px-8 py-3 sm:py-4 bg-white text-blue-dark font-semibold rounded-2xl border-2 border-blue-dark hover:shadow-lg transition-all text-sm sm:text-base">Pelajari Lebih Lanjut</button>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+       <div class="glass-card p-4 sm:p-6 rounded-2xl card-hover">
+        <div class="text-2xl sm:text-3xl font-bold accent-orange">
+         B
+        </div>
+        <div class="text-gray-600 text-xs sm:text-sm mt-1">
+         Akreditasi Sekolah
+        </div>
+       </div>
+       <div class="glass-card p-4 sm:p-6 rounded-2xl card-hover">
+        <div class="text-2xl sm:text-3xl font-bold accent-orange">
+         95%
+        </div>
+        <div class="text-gray-600 text-xs sm:text-sm mt-1">
+         Tingkat Kelulusan
+        </div>
+       </div>
+       <div class="glass-card p-4 sm:p-6 rounded-2xl card-hover">
+        <div class="text-2xl sm:text-3xl font-bold accent-orange">
+         20+
+        </div>
+        <div class="text-gray-600 text-xs sm:text-sm mt-1">
+         Guru Profesional
+        </div>
+       </div>
+       <div class="glass-card p-4 sm:p-6 rounded-2xl card-hover">
+        <div class="text-2xl sm:text-3xl font-bold accent-orange">
+         85%
+        </div>
+        <div class="text-gray-600 text-xs sm:text-sm mt-1">
+         Alumni Bekerja
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+    <section class="py-12 sm:py-20 px-4">
+     <div class="w-full max-w-6xl mx-auto">
+      <div class="text-center mb-8 sm:mb-12">
+       <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-blue-dark mb-3 sm:mb-4">Alur Pendaftaran</h2>
+       <p class="text-gray-600 text-sm sm:text-base">Langkah mudah untuk menjadi bagian dari keluarga besar kami</p>
+      </div>
+      <div class="grid md:grid-cols-4 gap-4 sm:gap-6">
+       <div class="glass-card p-5 sm:p-6 rounded-2xl text-center card-hover">
+        <div class="w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-orange-100 to-orange-50 rounded-2xl flex items-center justify-center"><span class="text-xl sm:text-2xl font-bold accent-orange">1</span>
+        </div>
+        <h3 class="font-semibold text-gray-800 mb-2 text-sm sm:text-base">Data Diri</h3>
+        <p class="text-gray-600 text-xs sm:text-sm">Isi data pribadi</p>
+       </div>
+       <div class="glass-card p-5 sm:p-6 rounded-2xl text-center card-hover">
+        <div class="w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-blue-100 to-blue-50 rounded-2xl flex items-center justify-center"><span class="text-xl sm:text-2xl font-bold text-blue-dark">2</span>
+        </div>
+        <h3 class="font-semibold text-gray-800 mb-2 text-sm sm:text-base">Alamat</h3>
+        <p class="text-gray-600 text-xs sm:text-sm">Alamat tempat tinggal</p>
+       </div>
+       <div class="glass-card p-5 sm:p-6 rounded-2xl text-center card-hover">
+        <div class="w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-orange-100 to-orange-50 rounded-2xl flex items-center justify-center"><span class="text-xl sm:text-2xl font-bold accent-orange">3</span>
+        </div>
+        <h3 class="font-semibold text-gray-800 mb-2 text-sm sm:text-base">Pendidikan</h3>
+        <p class="text-gray-600 text-xs sm:text-sm">Data pendidikan</p>
+       </div>
+       <div class="glass-card p-5 sm:p-6 rounded-2xl text-center card-hover">
+        <div class="w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-blue-100 to-blue-50 rounded-2xl flex items-center justify-center"><span class="text-xl sm:text-2xl font-bold text-blue-dark">4</span>
+        </div>
+        <h3 class="font-semibold text-gray-800 mb-2 text-sm sm:text-base">Orang Tua</h3>
+        <p class="text-gray-600 text-xs sm:text-sm">Data orang tua</p>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div>
+   <div id="page-info" class="page hidden pt-16 sm:pt-20">
+    <section class="min-h-screen py-12 sm:py-20 px-4">
+     <div class="w-full max-w-6xl mx-auto">
+      <div class="text-center mb-8 sm:mb-12">
+       <span class="inline-block px-3 sm:px-4 py-2 badge-blue rounded-full text-xs sm:text-sm font-medium mb-3 sm:mb-4 shadow-lg">Tentang Kami</span>
+       <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-blue-dark mb-3 sm:mb-4">Informasi Sekolah</h1>
+       <p class="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">Mengenal lebih dekat sekolah pilihan terbaik untuk masa depan Anda</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 sm:gap-8 mb-6 sm:mb-12">
+       <div class="glass-card p-6 sm:p-8 rounded-3xl card-hover border-l-4 border-orange-400">
+        <div class="w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br from-orange-100 to-orange-50 rounded-2xl flex items-center justify-center mb-4">
+         <svg class="w-6 sm:w-8 h-6 sm:h-8 accent-orange" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+         </svg>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold text-blue-dark mb-3">Visi</h3>
+        <p class="text-gray-600 leading-relaxed text-justify-rapi text-sm sm:text-base">Terbentuknya SDM yang PRODUKTIF (Professional, Ramah lingkungan, Orientasi terdepan, Dedikasi tinggi, Unggul, Kreatif, Tangguh, Inovatif)</p>
+       </div>
+       <div class="glass-card p-6 sm:p-8 rounded-3xl card-hover border-l-4 border-blue-dark">
+        <div class="w-12 sm:w-14 h-12 sm:h-14 bg-gradient-to-br from-blue-100 to-blue-50 rounded-2xl flex items-center justify-center mb-4">
+         <svg class="w-6 sm:w-8 h-6 sm:h-8 text-blue-dark" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+         </svg>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold text-blue-dark mb-3">Misi</h3>
+        <p class="text-gray-600 leading-relaxed text-justify-rapi text-sm sm:text-base">Membentuk pribadi yang profesional, mandiri, tangguh, dan unggul dengan menjunjung tinggi nilai keimanan serta kepedulian terhadap lingkungan.</p>
+       </div>
+      </div>
+      <div class="glass-card p-6 sm:p-8 rounded-3xl mb-6">
+       <h3 class="text-xl sm:text-2xl font-bold text-blue-dark mb-4 sm:mb-6">Identitas Sekolah</h3>
+       <div class="grid md:grid-cols-2 gap-4 sm:gap-6 text-sm sm:text-base">
+        <div class="space-y-3">
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">NSS</p>
+          <p class="font-semibold text-blue-dark">40.2.1401.01.003</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">NPSN</p>
+          <p class="font-semibold text-blue-dark">30201844</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Status</p>
+          <p class="font-semibold text-blue-dark">Swasta</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Tahun Berdiri</p>
+          <p class="font-semibold text-blue-dark">1989</p>
+         </div>
+        </div>
+        <div class="space-y-3">
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Kepala Sekolah</p>
+          <p class="font-semibold text-blue-dark">Drs. Fathrurraji</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Telepon</p>
+          <p class="font-semibold text-blue-dark">895404947622</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Kode Pos</p>
+          <p class="font-semibold text-blue-dark">74111</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="glass-card p-6 sm:p-8 rounded-3xl mb-6">
+       <h3 class="text-xl sm:text-2xl font-bold text-blue-dark mb-4 sm:mb-6">Lokasi Sekolah</h3>
+       <div class="space-y-3 text-sm sm:text-base">
+        <div>
+         <p class="text-gray-500 text-xs sm:text-sm">Alamat</p>
+         <p class="font-semibold text-blue-dark">Jl. Kawitan</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3 sm:gap-4">
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Desa/Kelurahan</p>
+          <p class="font-medium text-blue-dark">Sidorejo</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Kecamatan</p>
+          <p class="font-medium text-blue-dark">Arut Selatan</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Kabupaten</p>
+          <p class="font-medium text-blue-dark">Kotawaringin Barat</p>
+         </div>
+         <div>
+          <p class="text-gray-500 text-xs sm:text-sm">Provinsi</p>
+          <p class="font-medium text-blue-dark">Kalimantan Tengah</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="glass-card p-6 sm:p-8 rounded-3xl">
+       <h3 class="text-xl sm:text-2xl font-bold text-blue-dark mb-6 text-center">Fasilitas Unggulan</h3>
+       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          🏫
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Ruang Kelas
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          📚
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Perpustakaan
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          💻
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Lab Komputer
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          ⚽
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Lapangan
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          🏋️
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Olahraga
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          🌳
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Taman
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          🅿️
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Parkir
+         </div>
+        </div>
+        <div class="text-center p-3 sm:p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl">
+         <div class="text-2xl sm:text-3xl mb-2">
+          🍽️
+         </div>
+         <div class="font-medium text-blue-dark text-xs sm:text-sm">
+          Kantin
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div>
+   <div id="page-jurusan" class="page hidden pt-16 sm:pt-20">
+    <section class="min-h-screen py-12 sm:py-20 px-4">
+     <div class="w-full max-w-7xl mx-auto">
+      <div class="text-center mb-12 sm:mb-16">
+       <span class="inline-block px-3 sm:px-4 py-2 badge-blue rounded-full text-xs sm:text-sm font-medium mb-3 sm:mb-4 shadow-lg">🎓 Program Keahlian</span>
+       <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-blue-dark mb-3 sm:mb-4 leading-tight">Pilih Jurusan Impian Anda</h1>
+       <p class="text-lg sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto px-2">5 Program Keahlian Unggulan dengan Kurikulum Industri Terkini</p>
+      </div>
+      <div id="jurusan-list" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 mb-12 auto-rows-max"></div>
+      <div class="mt-12 sm:mt-16 bg-gradient-to-r from-blue-400 to-blue-600 rounded-2xl p-6 sm:p-12 text-center text-white shadow-xl">
+       <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Siap Memulai Perjalanan Karir Anda?</h2>
+       <p class="text-base sm:text-lg md:text-xl mb-6 sm:mb-8 text-white max-w-2xl mx-auto">Daftar sekarang dan jadilah bagian dari puluhan alumni sukses SMKS Harapan Pangkalan Bun</p><button onclick="showPage('register')" class="btn-primary px-6 sm:px-10 py-3 sm:py-4 text-white font-bold rounded-xl text-base sm:text-lg transition-all transform hover:scale-105 shadow-xl"> 🚀 Daftar Sekarang </button>
+      </div>
+     </div>
+    </section>
+   </div>
+   <div id="page-register" class="page hidden pt-16 sm:pt-20">
+    <section class="min-h-screen py-12 sm:py-20 px-4">
+     <div class="w-full max-w-4xl mx-auto">
+      <div class="text-center mb-6 sm:mb-8">
+       <span class="inline-block px-3 sm:px-4 py-2 badge-blue rounded-full text-xs sm:text-sm font-medium mb-3 sm:mb-4 shadow-lg">Pendaftaran Online</span>
+       <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-blue-dark mb-3 sm:mb-4">Form Pendaftaran</h1>
+       <p class="text-gray-600 text-sm sm:text-base">Lengkapi semua data dengan benar dan teliti</p>
+      </div>
+      <div id="wave-info" class="glass-card p-4 sm:p-6 rounded-2xl mb-6 text-center border-l-4 border-green-400 bg-green-50">
+       <p class="text-green-700 font-bold text-base sm:text-lg">📝 Pendaftaran SELALU DIBUKA!</p>
+       <div class="mt-3 space-y-2">
+        <p class="text-green-700 font-semibold text-sm sm:text-base">Gelombang Aktif: <span id="current-active-wave" class="font-bold text-orange-600 text-lg sm:text-xl">1</span></p>
+       </div>
+      </div>
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+       <form id="registration-form" onsubmit="handleRegistration(event)">
+        <div class="flex justify-between mb-8 relative overflow-x-auto pb-2">
+         <div class="absolute top-5 left-0 right-0 h-1 bg-gray-200 -z-10"></div>
+         <div id="progress-bar" class="absolute top-5 left-0 h-1 bg-gradient-to-r from-blue-dark to-orange-400 -z-10 transition-all" style="width: 0%"></div>
+         <div class="step-indicator flex-shrink-0" data-step="1">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white flex items-center justify-center font-bold transition-all duration-300 text-sm">
+           1
+          </div><span class="text-xs mt-2 text-gray-600 whitespace-nowrap">Data Diri</span>
+         </div>
+         <div class="step-indicator flex-shrink-0" data-step="2">
+          <div class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold transition-all duration-300 text-sm">
+           2
+          </div><span class="text-xs mt-2 text-gray-600 whitespace-nowrap">Alamat</span>
+         </div>
+         <div class="step-indicator flex-shrink-0" data-step="3">
+          <div class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold transition-all duration-300 text-sm">
+           3
+          </div><span class="text-xs mt-2 text-gray-600 whitespace-nowrap">Pendidikan</span>
+         </div>
+         <div class="step-indicator flex-shrink-0" data-step="4">
+          <div class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold transition-all duration-300 text-sm">
+           4
+          </div><span class="text-xs mt-2 text-gray-600 whitespace-nowrap">Orang Tua</span>
+         </div>
+        </div>
+        <div id="step-1" class="form-step">
+         <h3 class="text-lg sm:text-xl font-bold text-blue-dark mb-4 sm:mb-6">Data Diri Calon Siswa</h3>
+         <div class="grid md:grid-cols-2 gap-3 sm:gap-4">
+          <div class="md:col-span-2">
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Nama Lengkap (Hanya Huruf) *</label> <input type="text" name="nama_lengkap" required class="input-field w-full rounded-xl outline-none" placeholder="Masukkan nama lengkap"> <span class="error-message text-xs text-red-600 mt-1">Hanya boleh mengandung huruf A-Z, spasi, dan tanda hubung</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">NIK - 16 Digit *</label> <input type="text" name="nik" required maxlength="16" pattern="[0-9]{16}" class="input-field w-full rounded-xl outline-none" placeholder="0123456789123456"> <span class="error-message text-xs text-red-600 mt-1">Harus tepat 16 digit</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">NISN - 10 Digit *</label> <input type="text" name="nisn" required maxlength="10" pattern="[0-9]{10}" class="input-field w-full rounded-xl outline-none" placeholder="0012345678"> <span class="error-message text-xs text-red-600 mt-1">Harus tepat 10 digit</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Tempat Lahir *</label> <input type="text" name="tempat_lahir" required class="input-field w-full rounded-xl outline-none" placeholder="Jakarta"> <span class="error-message text-xs text-red-600 mt-1">Hanya boleh huruf</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Tanggal Lahir *</label> <input type="date" name="tanggal_lahir" required class="input-field w-full rounded-xl outline-none"> <span class="error-message text-xs text-red-600 mt-1">Tanggal invalid</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Jenis Kelamin *</label> <select name="jenis_kelamin" required class="input-field w-full rounded-xl outline-none bg-white"> <option value="">Pilih Jenis Kelamin</option> <option value="Laki-laki">Laki-laki</option> <option value="Perempuan">Perempuan</option> </select>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Agama *</label> <select name="agama" required class="input-field w-full rounded-xl outline-none bg-white"> <option value="">Pilih Agama</option> <option value="Islam">Islam</option> <option value="Kristen">Kristen</option> <option value="Katolik">Katolik</option> <option value="Hindu">Hindu</option> <option value="Buddha">Buddha</option> </select>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">No. HP *</label> <input type="tel" name="no_hp" required class="input-field w-full rounded-xl outline-none" placeholder="08123456789"> <span class="error-message text-xs text-red-600 mt-1">Format: 08xxx atau +62xx</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Email *</label> <input type="email" name="email" required class="input-field w-full rounded-xl outline-none" placeholder="nama@email.com"> <span class="error-message text-xs text-red-600 mt-1">Format email invalid</span>
+          </div>
+         </div>
+        </div>
+        <div id="step-2" class="form-step hidden">
+         <h3 class="text-lg sm:text-xl font-bold text-blue-dark mb-4 sm:mb-6">Alamat Tempat Tinggal</h3>
+         <div class="grid md:grid-cols-2 gap-3 sm:gap-4">
+          <div class="md:col-span-2">
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Alamat Lengkap *</label> <textarea name="alamat" required rows="3" class="input-field w-full rounded-xl outline-none resize-none" placeholder="Jl. Contoh No. 123"></textarea> <span class="error-message text-xs text-red-600 mt-1">Minimal 5 karakter</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">RT/RW *</label> <input type="text" name="rt_rw" required class="input-field w-full rounded-xl outline-none" placeholder="01/02"> <span class="error-message text-xs text-red-600 mt-1">Format: XX/XX</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Kelurahan/Desa *</label> <input type="text" name="kelurahan" required class="input-field w-full rounded-xl outline-none" placeholder="Nama Kelurahan">
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Kecamatan *</label> <input type="text" name="kecamatan" required class="input-field w-full rounded-xl outline-none" placeholder="Nama Kecamatan">
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Kota/Kabupaten *</label> <input type="text" name="kota" required class="input-field w-full rounded-xl outline-none" placeholder="Nama Kota">
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Kode Pos *</label> <input type="text" name="kode_pos" required maxlength="5" class="input-field w-full rounded-xl outline-none" placeholder="12345"> <span class="error-message text-xs text-red-600 mt-1">5 digit angka</span>
+          </div>
+         </div>
+        </div>
+        <div id="step-3" class="form-step hidden">
+         <h3 class="text-lg sm:text-xl font-bold text-blue-dark mb-4 sm:mb-6">Data Pendidikan</h3>
+         <div class="grid md:grid-cols-2 gap-3 sm:gap-4">
+          <div class="md:col-span-2">
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Asal Sekolah *</label> <input type="text" name="asal_sekolah" required class="input-field w-full rounded-xl outline-none" placeholder="SMP Negeri 1 Contoh">
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Tahun Lulus *</label> <select name="tahun_lulus" required class="input-field w-full rounded-xl outline-none bg-white"> <option value="">Pilih Tahun</option> <option value="2025">2025</option> <option value="2024">2024</option> <option value="2023">2023</option> </select>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Nilai Rata-rata *</label> <input type="number" name="nilai_rata_rata" required step="0.01" min="0" max="100" class="input-field w-full rounded-xl outline-none" placeholder="85.50"> <span class="error-message text-xs text-red-600 mt-1">0-100</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Jurusan Pilihan 1 *</label> <select id="jurusan-select-1" name="jurusan_pilihan_1" required class="input-field w-full rounded-xl outline-none bg-white"> <option value="">Pilih Jurusan</option> </select>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Jurusan Pilihan 2 *</label> <select id="jurusan-select-2" name="jurusan_pilihan_2" required class="input-field w-full rounded-xl outline-none bg-white"> <option value="">Pilih Jurusan</option> </select>
+          </div>
+         </div>
+        </div>
+        <div id="step-4" class="form-step hidden">
+         <h3 class="text-lg sm:text-xl font-bold text-blue-dark mb-4 sm:mb-6">Data Orang Tua/Wali</h3>
+         <div class="grid md:grid-cols-2 gap-3 sm:gap-4">
+          <div class="md:col-span-2 bg-gradient-to-r from-blue-50 to-blue-100 p-3 sm:p-4 rounded-xl mb-2">
+           <h4 class="font-semibold text-blue-dark text-sm">👨 Data Ayah</h4>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Nama Ayah *</label> <input type="text" name="nama_ayah" required class="input-field w-full rounded-xl outline-none" placeholder="Nama lengkap ayah"> <span class="error-message text-xs text-red-600 mt-1">Huruf saja</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Pekerjaan Ayah *</label> <input type="text" name="pekerjaan_ayah" required class="input-field w-full rounded-xl outline-none" placeholder="Wiraswasta"> <span class="error-message text-xs text-red-600 mt-1">Min 3 karakter</span>
+          </div>
+          <div class="md:col-span-2">
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">No. HP Ayah *</label> <input type="tel" name="no_hp_ayah" required class="input-field w-full rounded-xl outline-none" placeholder="08123456789"> <span class="error-message text-xs text-red-600 mt-1">Format: 08xxx</span>
+          </div>
+          <div class="md:col-span-2 bg-gradient-to-r from-orange-50 to-orange-100 p-3 sm:p-4 rounded-xl mb-2 mt-4">
+           <h4 class="font-semibold text-blue-dark text-sm">👩 Data Ibu</h4>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Nama Ibu *</label> <input type="text" name="nama_ibu" required class="input-field w-full rounded-xl outline-none" placeholder="Nama lengkap ibu"> <span class="error-message text-xs text-red-600 mt-1">Huruf saja</span>
+          </div>
+          <div>
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Pekerjaan Ibu *</label> <input type="text" name="pekerjaan_ibu" required class="input-field w-full rounded-xl outline-none" placeholder="Ibu Rumah Tangga"> <span class="error-message text-xs text-red-600 mt-1">Min 3 karakter</span>
+          </div>
+          <div class="md:col-span-2">
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">No. HP Ibu *</label> <input type="tel" name="no_hp_ibu" required class="input-field w-full rounded-xl outline-none" placeholder="08123456789"> <span class="error-message text-xs text-red-600 mt-1">Format: 08xxx</span>
+          </div>
+          <div class="md:col-span-2 mt-4">
+           <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Penghasilan Orang Tua (per bulan) *</label> <select name="penghasilan_ortu" required class="input-field w-full rounded-xl outline-none bg-white"> <option value="">Pilih Rentang Penghasilan</option> <option value="< 1 Juta">Kurang dari Rp 1.000.000</option> <option value="1-3 Juta">Rp 1.000.000 - Rp 3.000.000</option> <option value="3-5 Juta">Rp 3.000.000 - Rp 5.000.000</option> <option value="5-10 Juta">Rp 5.000.000 - Rp 10.000.000</option> <option value="> 10 Juta">Lebih dari Rp 10.000.000</option> </select>
+          </div>
+         </div>
+        </div>
+        <div class="flex justify-between mt-8 pt-6 border-t border-gray-200 gap-3 sm:gap-4">
+         <button type="button" id="btn-prev" onclick="prevStep()" class="hidden px-4 sm:px-6 py-2 sm:py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 transition-all text-sm sm:text-base">← Sebelumnya</button> <button type="button" id="btn-next" onclick="nextStep()" class="ml-auto btn-primary px-5 sm:px-8 py-2 sm:py-3 text-white font-medium rounded-xl transition-all text-sm sm:text-base">Selanjutnya →</button> <button type="submit" id="btn-submit" class="hidden ml-auto btn-success px-5 sm:px-8 py-2 sm:py-3 text-white font-medium rounded-xl transition-all text-sm sm:text-base"><span id="submit-text">Kirim Pendaftaran</span></button>
+        </div>
+       </form>
+      </div>
+     </div>
+    </section>
+   </div>
+   <div id="page-login" class="page hidden pt-16 sm:pt-20">
+    <section class="min-h-screen flex items-center justify-center px-4 py-12 sm:py-20">
+     <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+       <div class="w-20 sm:w-24 h-20 sm:h-24 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-4xl sm:text-5xl mx-auto mb-4 shadow-lg">
+        👤
+       </div>
+       <h1 class="text-2xl sm:text-3xl font-bold text-blue-dark mb-2">Login Admin</h1>
+       <p class="text-gray-600 text-sm sm:text-base">Masuk untuk mengelola data pendaftaran</p>
+      </div>
+      <div class="glass-card p-6 sm:p-8 rounded-3xl">
+       <form onsubmit="handleLogin(event)">
+        <div class="mb-6">
+         <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Username</label> <input type="text" id="login_username" required class="input-field w-full rounded-xl outline-none" placeholder="Masukkan username">
+        </div>
+        <div class="mb-6">
+         <label class="block text-xs sm:text-sm font-medium text-blue-dark mb-2">Password</label> <input type="password" id="login_password" required class="input-field w-full rounded-xl outline-none" placeholder="Masukkan password">
+        </div><button type="submit" class="w-full btn-primary py-3 text-white font-semibold rounded-xl transition-all text-sm sm:text-base">Masuk</button>
+       </form>
+      </div>
+     </div>
+    </section>
+   </div>
+   <div id="page-dashboard" class="page hidden pt-16 sm:pt-20">
+    <section class="min-h-screen py-12 sm:py-20 px-4">
+     <div class="w-full max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 sm:mb-8">
+       <div class="mb-4 md:mb-0">
+        <h1 class="text-2xl sm:text-3xl font-bold text-blue-dark mb-2">Dashboard Admin</h1>
+        <p class="text-gray-600 text-sm sm:text-base">Kelola data pendaftaran dan informasi sekolah</p>
+       </div>
+       <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+        <button onclick="downloadExcel()" class="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-xl hover:from-green-600 hover:to-green-700 transition-all shadow-lg text-xs sm:text-sm">📥 Download</button> <button onclick="copyCSVToClipboard()" class="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-blue-100 to-blue-50 text-blue-700 font-bold rounded-xl hover:from-blue-200 hover:to-blue-100 transition-all border border-blue-200 text-xs sm:text-sm">📋 Copy CSV</button> <button onclick="handleLogout()" class="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-red-100 to-red-50 text-red-700 font-bold rounded-xl hover:from-red-200 hover:to-red-100 transition-all border border-red-200 text-xs sm:text-sm">👋 Logout</button>
+       </div>
+      </div>
+      <div class="glass-card rounded-2xl overflow-hidden mb-6 sm:mb-8">
+       <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchDashboardTab(this, 'registrations')">📋 Data</button> <button class="nav-tab" onclick="switchDashboardTab(this, 'wave')">🌊 Gelombang</button> <button class="nav-tab" onclick="switchDashboardTab(this, 'analytics')">📊 Stat</button>
+       </div>
+      </div>
+      <div id="tab-registrations" class="tab-content active">
+       <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div class="glass-card p-4 sm:p-6 rounded-2xl text-center">
+         <p class="text-gray-500 text-xs sm:text-sm">Total</p>
+         <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-blue-dark">0</p>
+        </div>
+        <div class="glass-card p-4 sm:p-6 rounded-2xl text-center">
+         <p class="text-gray-500 text-xs sm:text-sm">Menunggu</p>
+         <p id="stat-pending" class="text-2xl sm:text-3xl font-bold accent-orange">0</p>
+        </div>
+        <div class="glass-card p-4 sm:p-6 rounded-2xl text-center">
+         <p class="text-gray-500 text-xs sm:text-sm">Diterima</p>
+         <p id="stat-accepted" class="text-2xl sm:text-3xl font-bold text-green-600">0</p>
+        </div>
+        <div class="glass-card p-4 sm:p-6 rounded-2xl text-center">
+         <p class="text-gray-500 text-xs sm:text-sm">Ditolak</p>
+         <p id="stat-rejected" class="text-2xl sm:text-3xl font-bold text-red-600">0</p>
+        </div>
+        <div class="glass-card p-4 sm:p-6 rounded-2xl text-center">
+         <p class="text-gray-500 text-xs sm:text-sm">Entry</p>
+         <p id="stat-entry" class="text-2xl sm:text-3xl font-bold text-purple-600">0</p>
+        </div>
+       </div>
+       <div class="glass-card p-4 sm:p-6 rounded-2xl mb-6">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+         <input type="text" id="search-input" onkeyup="filterData()" class="flex-1 input-field rounded-xl outline-none text-xs sm:text-base" placeholder="Cari nama atau NISN..."> <select id="filter-status" onchange="filterData()" class="input-field rounded-xl outline-none bg-white text-xs sm:text-base"> <option value="">Semua Status</option> <option value="Menunggu">Menunggu</option> <option value="Diterima">Diterima</option> <option value="Ditolak">Ditolak</option> </select>
+        </div>
+       </div>
+       <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="data-table-container">
+         <table class="w-full text-xs sm:text-sm">
+          <thead class="data-table-sticky">
+           <tr>
+            <th class="px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">No</th>
+            <th class="px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">Nama</th>
+            <th class="px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">NISN</th>
+            <th class="hidden md:table-cell px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">Email</th>
+            <th class="px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">Jurusan</th>
+            <th class="px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">Status</th>
+            <th class="hidden lg:table-cell px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">Submit</th>
+            <th class="px-3 sm:px-6 py-3 text-left font-semibold text-blue-dark bg-gradient-to-r from-blue-50 to-blue-100">Aksi</th>
+           </tr>
+          </thead>
+          <tbody id="data-table-body" class="divide-y divide-gray-200">
+           <tr>
+            <td colspan="8" class="px-4 py-8 text-center text-gray-500">Belum ada data</td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </div>
+      </div>
+      <div id="tab-wave" class="tab-content hidden">
+       <div class="glass-card p-6 sm:p-8 rounded-2xl">
+        <h2 class="text-xl sm:text-2xl font-bold text-blue-dark mb-4 sm:mb-6">🌊 Kelola Gelombang</h2>
+        <div class="grid md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+         <div class="glass-card p-4 sm:p-6 rounded-2xl border-l-4 border-blue-dark">
+          <p class="text-gray-500 text-xs sm:text-sm mb-2">Aktif</p>
+          <p id="admin-current-wave" class="text-lg sm:text-2xl font-bold text-blue-dark">Gelombang 1</p>
+         </div>
+         <div class="glass-card p-4 sm:p-6 rounded-2xl border-l-4 border-orange-400">
+          <p class="text-gray-500 text-xs sm:text-sm mb-2">Periode</p>
+          <p id="admin-wave-period" class="text-base sm:text-lg font-semibold text-orange-600">Jan - Apr</p>
+         </div>
+         <div class="glass-card p-4 sm:p-6 rounded-2xl border-l-4 border-green-500">
+          <p class="text-gray-500 text-xs sm:text-sm mb-2">Status</p>
+          <p class="text-base sm:text-lg font-semibold text-green-600">Aktif</p>
+         </div>
+        </div>
+        <div class="space-y-3 sm:space-y-4">
+         <div class="bg-blue-50 p-4 sm:p-6 rounded-2xl border-l-4 border-blue-dark">
+          <h3 class="font-bold text-blue-dark mb-2 text-sm sm:text-base">Gelombang 1</h3>
+          <p class="text-gray-700 text-xs sm:text-sm mb-3">Jan - Apr</p><button onclick="setWave('Gelombang 1')" class="px-3 sm:px-4 py-2 bg-blue-dark text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-opacity-90">Set Aktif</button>
+         </div>
+         <div class="bg-orange-50 p-4 sm:p-6 rounded-2xl border-l-4 border-orange-400">
+          <h3 class="font-bold text-blue-dark mb-2 text-sm sm:text-base">Gelombang 2</h3>
+          <p class="text-gray-700 text-xs sm:text-sm mb-3">Mei - Juni</p><button onclick="setWave('Gelombang 2')" class="px-3 sm:px-4 py-2 bg-orange-400 text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-opacity-90">Set Aktif</button>
+         </div>
+         <div class="bg-green-50 p-4 sm:p-6 rounded-2xl border-l-4 border-green-500">
+          <h3 class="font-bold text-blue-dark mb-2 text-sm sm:text-base">Gelombang 3</h3>
+          <p class="text-gray-700 text-xs sm:text-sm mb-3">Juli - Des</p><button onclick="setWave('Gelombang 3')" class="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-opacity-90">Set Aktif</button>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div id="tab-analytics" class="tab-content hidden">
+       <div class="grid md:grid-cols-2 gap-4 sm:gap-6">
+        <div class="glass-card p-4 sm:p-6 rounded-2xl">
+         <h3 class="text-base sm:text-lg font-bold text-blue-dark mb-4">Status Pendaftaran</h3>
+         <div class="chart-container">
+          <canvas id="status-chart" style="max-height: 300px;"></canvas>
+         </div>
+        </div>
+        <div class="glass-card p-4 sm:p-6 rounded-2xl">
+         <h3 class="text-base sm:text-lg font-bold text-blue-dark mb-4">Top 5 Jurusan</h3>
+         <div class="chart-container">
+          <canvas id="jurusan-chart" style="max-height: 300px;"></canvas>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div>
+  </div>
+  <script>
+    const programs = ['Teknik Komputer & Jaringan', 'Manajemen Perkantoran', 'Akuntansi & Keuangan', 'Bisnis Retail', 'Desain Komunikasi Visual'];
+    let currentStep = 1;
+    const totalSteps = 4;
+    let registrationData = [];
+    let isLoggedIn = false;
+    let statusChart, jurusanChart;
+    let currentWave = 'Gelombang 1';
+    const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzIqsLfHci4j0AO73FZSRMyyAKa4rbOru9n878UEdtbVb-24Pqwbbbx7WqPakmwq6_B/exec';
+
+    const jurusanData = [
+      { name: 'Teknik Komputer & Jaringan', icon: '💻', color: 'from-blue-400 to-blue-600', desc: 'Kuasai teknologi jaringan dan sistem komputer modern' },
+      { name: 'Manajemen Perkantoran', icon: '📊', color: 'from-orange-400 to-orange-600', desc: 'Kelola administrasi dan operasional bisnis profesional' },
+      { name: 'Akuntansi & Keuangan', icon: '💰', color: 'from-green-400 to-green-600', desc: 'Kuasai seni pengelolaan keuangan dan akuntansi modern' },
+      { name: 'Bisnis Retail', icon: '🛍️', color: 'from-pink-400 to-pink-600', desc: 'Strategi penjualan dan manajemen ritel yang efektif' },
+      { name: 'Desain Komunikasi Visual', icon: '🎨', color: 'from-purple-400 to-purple-600', desc: 'Ekspresikan kreativitas melalui seni desain visual' }
+    ];
+
+    function loadFromLocalStorage() {
+      const stored = localStorage.getItem('spmb_registrations');
+      registrationData = stored ? JSON.parse(stored) : [];
+      updateUI();
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('spmb_registrations', JSON.stringify(registrationData));
+    }
+
+    function validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+    function validateNIK(nik) { return /^\d{16}$/.test(nik); }
+    function validateNISN(nisn) { return /^\d{10}$/.test(nisn); }
+    function validatePhone(phone) { return /^(\+62|0)[0-9]{9,12}$/.test(phone); }
+    function validateAlphabeticOnly(value) { return /^[a-zA-Z\s\-'\.]+$/.test(value); }
+    function validateRTRW(value) { return /^\d{2}$/.test(value); }
+
+    function showPage(pageId) {
+      document.querySelectorAll('[id^="page-"]').forEach(p => p.classList.toggle('hidden', p.id !== 'page-' + pageId));
+      window.scrollTo(0, 0);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function loadJurusanOptions() {
+      const sel1 = document.getElementById('jurusan-select-1');
+      const sel2 = document.getElementById('jurusan-select-2');
+      jurusanData.forEach(j => {
+        sel1.appendChild(Object.assign(document.createElement('option'), { value: j.name, textContent: j.name }));
+        sel2.appendChild(Object.assign(document.createElement('option'), { value: j.name, textContent: j.name }));
+      });
+    }
+
+    function renderJurusanPage() {
+      const list = document.getElementById('jurusan-list');
+      list.innerHTML = jurusanData.map((j, idx) => `
+        <div class="jurusan-card-wrapper">
+          <div class="jurusan-card-inner">
+            <div class="jurusan-header bg-gradient-to-r ${j.color}">
+              <div class="jurusan-header-icon">${j.icon}</div>
+              <div class="jurusan-header-title">${j.name}</div>
+            </div>
+            <div class="jurusan-body">
+              <div class="jurusan-desc">${j.desc}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateProgressBar() {
+      document.getElementById('progress-bar').style.width = ((currentStep - 1) / (totalSteps - 1)) * 100 + '%';
+    }
+
+    function updateStepIndicators() {
+      document.querySelectorAll('[data-step]').forEach(indicator => {
+        const stepNum = parseInt(indicator.dataset.step);
+        const circle = indicator.querySelector('div');
+        
+        if (stepNum === currentStep) {
+          circle.className = 'w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white flex items-center justify-center font-bold transition-all duration-300 text-sm';
+          circle.textContent = stepNum;
+        } else if (stepNum < currentStep) {
+          circle.className = 'w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 text-white flex items-center justify-center font-bold transition-all duration-300 text-lg';
+          circle.textContent = '✓';
+        } else {
+          circle.className = 'w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center font-bold transition-all duration-300 text-sm';
+          circle.textContent = stepNum;
+        }
+      });
+    }
+
+    function showStep(step) {
+      document.querySelectorAll('.form-step').forEach(s => s.classList.add('hidden'));
+      document.getElementById('step-' + step).classList.remove('hidden');
+      document.getElementById('btn-prev').classList.toggle('hidden', step === 1);
+      document.getElementById('btn-next').classList.toggle('hidden', step === totalSteps);
+      document.getElementById('btn-submit').classList.toggle('hidden', step !== totalSteps);
+      updateProgressBar();
+      updateStepIndicators();
+    }
+
+    function validateCurrentStep() {
+      const step = document.getElementById('step-' + currentStep);
+      const inputs = step.querySelectorAll('input[required], select[required], textarea[required]');
+      
+      for (let inp of inputs) {
+        const errorMsg = inp.parentElement.querySelector('.error-message');
+        
+        if (!inp.value.trim()) {
+          inp.classList.add('error');
+          if (errorMsg) errorMsg.classList.add('show');
+          inp.focus();
+          showToast('⚠️ Lengkapi semua field!', 'error');
+          return false;
+        }
+
+        if (inp.type === 'email' && inp.value.trim()) {
+          if (!validateEmail(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ Email harus mengandung @ (contoh: nama@email.com)', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if (inp.name === 'nik' && inp.value.trim()) {
+          if (!validateNIK(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ NIK harus tepat 16 digit angka', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if (inp.name === 'nisn' && inp.value.trim()) {
+          if (!validateNISN(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ NISN harus tepat 10 digit angka', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if ((inp.name === 'nama_lengkap' || inp.name === 'nama_ayah' || inp.name === 'nama_ibu' || inp.name === 'tempat_lahir') && inp.value.trim()) {
+          if (!validateAlphabeticOnly(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast(`❌ ${inp.previousElementSibling.textContent.trim()} hanya boleh berisi huruf`, 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if ((inp.name === 'no_hp' || inp.name === 'no_hp_ayah' || inp.name === 'no_hp_ibu') && inp.value.trim()) {
+          if (!validatePhone(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ No HP harus dimulai dengan 08 atau +62', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if (inp.name === 'kode_pos' && inp.value.trim()) {
+          if (!/^\d{5}$/.test(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ Kode Pos harus 5 digit angka', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if (inp.name === 'nilai_rata_rata' && inp.value.trim()) {
+          const nilai = parseFloat(inp.value.trim());
+          if (isNaN(nilai) || nilai < 0 || nilai > 100) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ Nilai rata-rata harus antara 0-100', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if (inp.name === 'rt_rw' && inp.value.trim()) {
+          if (!validateRTRW(inp.value.trim())) {
+            inp.classList.add('error');
+            if (errorMsg) errorMsg.classList.add('show');
+            inp.focus();
+            showToast('❌ Format RT harus 2 digit angka (contoh: 05)', 'error');
+            return false;
+          }
+          inp.classList.remove('error');
+          if (errorMsg) errorMsg.classList.remove('show');
+        }
+
+        if ((inp.name === 'pekerjaan_ayah' || inp.name === 'pekerjaan_ibu') && inp.value.trim().length < 3) {
+          inp.classList.add('error');
+          if (errorMsg) errorMsg.classList.add('show');
+          inp.focus();
+          showToast(`❌ Minimal 3 karakter`, 'error');
+          return false;
+        }
+        inp.classList.remove('error');
+        if (errorMsg) errorMsg.classList.remove('show');
+
+        if (inp.name === 'alamat' && inp.value.trim().length < 5) {
+          inp.classList.add('error');
+          if (errorMsg) errorMsg.classList.add('show');
+          inp.focus();
+          showToast('❌ Alamat harus minimal 5 karakter', 'error');
+          return false;
+        }
+        inp.classList.remove('error');
+        if (errorMsg) errorMsg.classList.remove('show');
+      }
+
+      const tanggalInput = step.querySelector('input[name="tanggal_lahir"]');
+      if (tanggalInput && tanggalInput.value) {
+        const tanggalLahir = new Date(tanggalInput.value);
+        const today = new Date();
+        if (tanggalLahir > today) {
+          tanggalInput.classList.add('error');
+          tanggalInput.focus();
+          showToast('❌ Tanggal lahir tidak boleh melebihi hari ini', 'error');
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function nextStep() {
+      if (validateCurrentStep() && currentStep < totalSteps) {
+        currentStep++;
+        showStep(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-blue-900' };
+      const toast = document.createElement('div');
+      toast.className = `${colors[type]} text-white px-4 sm:px-6 py-3 sm:py-4 rounded-xl shadow-lg toast text-xs sm:text-sm`;
+      toast.textContent = msg;
+      document.getElementById('toast-container').appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function showSuccessModal(nama) {
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `<div class="modal-content" style="text-align:center"><div style="font-size:60px sm:font-size:80px">🎉</div><h2 style="font-size:28px sm:font-size:36px;font-weight:900;color:#0052a3;margin:20px 0">Selamat!</h2><p style="font-size:16px sm:font-size:22px;color:#ff8c00;font-weight:bold;margin-bottom:25px">${nama}</p><div style="background:linear-gradient(135deg,#ffd700 0%,#ffed4e 100%);padding:20px sm:padding:25px;border-radius:15px;margin:25px 0"><p style="color:#333;font-weight:bold;font-size:16px sm:font-size:20px;margin:0">✅ Pendaftaran Sukses!</p><p style="color:#666;font-size:12px sm:font-size:14px;margin:10px 0 0 0">Data Anda telah disimpan</p></div><button onclick="location.reload()" style="background:linear-gradient(135deg,#ff8c00 0%,#ff6b00 100%);color:white;border:none;padding:12px sm:padding:16px 50px;font-size:14px sm:font-size:16px;font-weight:bold;border-radius:12px;cursor:pointer">🔄 Mulai Lagi</button></div>`;
+      document.body.appendChild(modal);
+    }
+
+    async function handleRegistration(event) {
+      event.preventDefault();
+      const form = event.target;
+      const btn = document.getElementById('btn-submit');
+      
+      btn.disabled = true;
+      btn.innerHTML = '💾 Menyimpan...';
+
+      try {
+        const data = {
+          nama_lengkap: form.nama_lengkap.value.trim(),
+          nik: form.nik.value.trim(),
+          nisn: form.nisn.value.trim(),
+          tempat_lahir: form.tempat_lahir.value.trim(),
+          tanggal_lahir: form.tanggal_lahir.value.trim(),
+          jenis_kelamin: form.jenis_kelamin.value.trim(),
+          agama: form.agama.value.trim(),
+          no_hp: form.no_hp.value.trim(),
+          email: form.email.value.trim(),
+          alamat: form.alamat.value.trim(),
+          rt_rw: form.rt_rw.value.trim(),
+          kelurahan: form.kelurahan.value.trim(),
+          kecamatan: form.kecamatan.value.trim(),
+          kota: form.kota.value.trim(),
+          kode_pos: form.kode_pos.value.trim(),
+          asal_sekolah: form.asal_sekolah.value.trim(),
+          tahun_lulus: form.tahun_lulus.value.trim(),
+          nilai_rata_rata: form.nilai_rata_rata.value.trim(),
+          jurusan_pilihan_1: form.jurusan_pilihan_1.value.trim(),
+          jurusan_pilihan_2: form.jurusan_pilihan_2.value.trim(),
+          nama_ayah: form.nama_ayah.value.trim(),
+          pekerjaan_ayah: form.pekerjaan_ayah.value.trim(),
+          no_hp_ayah: form.no_hp_ayah.value.trim(),
+          nama_ibu: form.nama_ibu.value.trim(),
+          pekerjaan_ibu: form.pekerjaan_ibu.value.trim(),
+          no_hp_ibu: form.no_hp_ibu.value.trim(),
+          penghasilan_ortu: form.penghasilan_ortu.value.trim(),
+          status_pendaftaran: 'Menunggu',
+          timestamp_submit: new Date().toLocaleString('id-ID')
+        };
+
+        btn.innerHTML = '📨 Mengirim...';
+        
+        try {
+          const response = await fetch(GOOGLE_SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showToast('✅ Data tersimpan di Google Sheet!', 'success');
+        } catch (sheetError) {
+          console.error('⚠️ Google Sheet offline');
+          showToast('⚠️ Data tersimpan lokal', 'error');
+        }
+
+        data.id = Date.now().toString();
+        registrationData.push(data);
+        saveToLocalStorage();
+        
+        setTimeout(() => {
+          showSuccessModal(form.nama_lengkap.value);
+          form.reset();
+          currentStep = 1;
+          showStep(1);
+          btn.disabled = false;
+          btn.innerHTML = '<span id="submit-text">Kirim Pendaftaran</span>';
+        }, 1500);
+      } catch (error) {
+        console.error('❌ Error:', error);
+        showToast('❌ Terjadi kesalahan!', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<span id="submit-text">Kirim Pendaftaran</span>';
+      }
+    }
+
+    function updateUI() {
+      const total = registrationData.length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pending').textContent = registrationData.filter(r => r && r.status_pendaftaran === 'Menunggu').length;
+      document.getElementById('stat-accepted').textContent = registrationData.filter(r => r && r.status_pendaftaran === 'Diterima').length;
+      document.getElementById('stat-rejected').textContent = registrationData.filter(r => r && r.status_pendaftaran === 'Ditolak').length;
+      document.getElementById('stat-entry').textContent = total;
+
+      const tbody = document.getElementById('data-table-body');
+      if (!total || !tbody) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">Belum ada data</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = registrationData.map((r, i) => {
+        if (!r || typeof r !== 'object') return '';
+        const submitDate = r.timestamp_submit ? new Date(r.timestamp_submit).toLocaleDateString('id-ID') : '-';
+        const statusClass = r.status_pendaftaran === 'Menunggu' ? 'status-badge-pending' : r.status_pendaftaran === 'Diterima' ? 'status-badge-approved' : 'status-badge-rejected';
+        
+        return `<tr>
+          <td class="px-3 sm:px-6 py-3">${i+1}</td>
+          <td class="px-3 sm:px-6 py-3 font-bold text-blue-dark">${r.nama_lengkap || '-'}</td>
+          <td class="px-3 sm:px-6 py-3">${r.nisn || '-'}</td>
+          <td class="hidden md:table-cell px-3 sm:px-6 py-3 text-gray-600">${r.email || '-'}</td>
+          <td class="px-3 sm:px-6 py-3">${r.jurusan_pilihan_1 || '-'}</td>
+          <td class="px-3 sm:px-6 py-3"><span class="${statusClass}">${r.status_pendaftaran || 'Menunggu'}</span></td>
+          <td class="hidden lg:table-cell px-3 sm:px-6 py-3 text-xs text-gray-500">${submitDate}</td>
+          <td class="px-3 sm:px-6 py-3"><button onclick="changeStatus(${i})" class="px-2 sm:px-3 py-1 bg-orange-100 text-orange-700 rounded text-xs font-medium hover:bg-orange-200">✏️</button></td>
+        </tr>`;
+      }).join('');
+
+      updateCharts();
+    }
+
+    function filterData() {
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const status = document.getElementById('filter-status').value;
+      const tbody = document.getElementById('data-table-body');
+      const rows = tbody.querySelectorAll('tr');
+      
+      let visible = 0;
+      rows.forEach((row, i) => {
+        if (i === rows.length - 1 && rows.length === 1) return;
+        const nama = row.cells[1]?.textContent.toLowerCase();
+        const nisn = row.cells[2]?.textContent.toLowerCase();
+        const rowStatus = row.cells[5]?.textContent;
+        
+        const matchSearch = !search || nama?.includes(search) || nisn?.includes(search);
+        const matchStatus = !status || rowStatus?.includes(status);
+        
+        const match = matchSearch && matchStatus;
+        row.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+
+      if (visible === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">Tidak ada data</td></tr>';
+      }
+    }
+
+    function changeStatus(index) {
+      const r = registrationData[index];
+      if (!r) {
+        showToast('❌ Data tidak ditemukan', 'error');
+        return;
+      }
+      
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `<div class="modal-content" onclick="event.stopPropagation()">
+        <h2 class="text-xl sm:text-2xl font-bold text-blue-dark mb-4">Ubah Status</h2>
+        <p class="mb-4 text-gray-600 text-sm sm:text-base"><strong>${r.nama_lengkap}</strong> (${r.nisn})</p>
+        <select id="new-status" class="input-field w-full rounded-xl mb-4 bg-white text-sm sm:text-base">
+          <option value="Menunggu" ${r.status_pendaftaran === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+          <option value="Diterima" ${r.status_pendaftaran === 'Diterima' ? 'selected' : ''}>Diterima ✅</option>
+          <option value="Ditolak" ${r.status_pendaftaran === 'Ditolak' ? 'selected' : ''}>Ditolak ❌</option>
+        </select>
+        <div class="flex gap-3">
+          <button onclick="this.closest('.modal-overlay').remove()" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-xl font-medium text-sm sm:text-base">Batal</button>
+          <button onclick="confirmStatusChange(${index})" class="flex-1 btn-success text-white rounded-xl font-medium text-sm sm:text-base">Simpan</button>
+        </div>
+      </div>`;
+      document.getElementById('modal-container').appendChild(modal);
+      modal.onclick = () => modal.remove();
+    }
+
+    function confirmStatusChange(index) {
+      const r = registrationData[index];
+      if (!r) {
+        showToast('❌ Error', 'error');
+        return;
+      }
+      
+      const newStatus = document.getElementById('new-status').value;
+      r.status_pendaftaran = newStatus;
+      saveToLocalStorage();
+      
+      showToast('✅ Status diubah', 'success');
+      document.querySelector('.modal-overlay').remove();
+      updateUI();
+    }
+
+    function downloadExcel() {
+      if (!registrationData || registrationData.length === 0) {
+        showToast('❌ Belum ada data', 'error');
+        return;
+      }
+
+      const filtered = registrationData.filter(r => r && r.nama_lengkap);
+      if (!filtered.length) {
+        showToast('❌ Tidak ada data valid', 'error');
+        return;
+      }
+
+      try {
+        const excelData = filtered.map((r, i) => ({
+          'No': i + 1, 'Nama': String(r.nama_lengkap || ''), 'NIK': String(r.nik || ''), 'NISN': String(r.nisn || ''),
+          'Email': String(r.email || ''), 'HP': String(r.no_hp || ''), 'Tempat': String(r.tempat_lahir || ''),
+          'Tgl Lahir': String(r.tanggal_lahir || ''), 'Gender': String(r.jenis_kelamin || ''), 'Agama': String(r.agama || ''),
+          'Alamat': String(r.alamat || ''), 'RT/RW': String(r.rt_rw || ''), 'Kelurahan': String(r.kelurahan || ''),
+          'Kecamatan': String(r.kecamatan || ''), 'Kota': String(r.kota || ''), 'Pos': String(r.kode_pos || ''),
+          'Sekolah': String(r.asal_sekolah || ''), 'Tahun': String(r.tahun_lulus || ''), 'Nilai': String(r.nilai_rata_rata || ''),
+          'Jurusan1': String(r.jurusan_pilihan_1 || ''), 'Jurusan2': String(r.jurusan_pilihan_2 || ''), 'Ayah': String(r.nama_ayah || ''),
+          'Kerja Ayah': String(r.pekerjaan_ayah || ''), 'HP Ayah': String(r.no_hp_ayah || ''), 'Ibu': String(r.nama_ibu || ''),
+          'Kerja Ibu': String(r.pekerjaan_ibu || ''), 'HP Ibu': String(r.no_hp_ibu || ''), 'Gaji': String(r.penghasilan_ortu || ''),
+          'Status': String(r.status_pendaftaran || 'Menunggu'), 'Submit': r.timestamp_submit || ''
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        ws['!cols'] = Array(31).fill({ wch: 14 });
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Pendaftar');
+
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const filename = `SPMB_${pad(now.getDate())}-${pad(now.getMonth()+1)}-${now.getFullYear()}_${pad(now.getHours())}-${pad(now.getMinutes())}.xlsx`;
+
+        XLSX.writeFile(wb, filename);
+        showToast(`✅ ${filtered.length} data`, 'success');
+      } catch (err) {
+        showToast(`❌ Error download`, 'error');
+      }
+    }
+
+    function copyCSVToClipboard() {
+      if (!registrationData || registrationData.length === 0) {
+        showToast('❌ Belum ada data', 'error');
+        return;
+      }
+
+      try {
+        const filtered = registrationData.filter(r => r && r.nama_lengkap);
+        const headers = ['No', 'Nama', 'NIK', 'NISN', 'Email', 'HP', 'Tempat', 'Tgl', 'Gender', 'Agama', 'Alamat', 'RT/RW', 'Kelurahan', 'Kecamatan', 'Kota', 'Pos', 'Sekolah', 'Tahun', 'Nilai', 'Jurusan1', 'Jurusan2', 'Ayah', 'Kerja Ayah', 'HP Ayah', 'Ibu', 'Kerja Ibu', 'HP Ibu', 'Gaji', 'Status', 'Submit'];
+        
+        let csv = headers.join('\t') + '\n';
+        filtered.forEach((r, i) => {
+          const row = [i + 1, r.nama_lengkap || '', r.nik || '', r.nisn || '', r.email || '', r.no_hp || '', r.tempat_lahir || '', r.tanggal_lahir || '', r.jenis_kelamin || '', r.agama || '', (r.alamat || '').replace(/\t/g, ' '), r.rt_rw || '', r.kelurahan || '', r.kecamatan || '', r.kota || '', r.kode_pos || '', r.asal_sekolah || '', r.tahun_lulus || '', r.nilai_rata_rata || '', r.jurusan_pilihan_1 || '', r.jurusan_pilihan_2 || '', r.nama_ayah || '', r.pekerjaan_ayah || '', r.no_hp_ayah || '', r.nama_ibu || '', r.pekerjaan_ibu || '', r.no_hp_ibu || '', r.penghasilan_ortu || '', r.status_pendaftaran || 'Menunggu', r.timestamp_submit || ''].join('\t');
+          csv += row + '\n';
+        });
+
+        navigator.clipboard.writeText(csv).then(() => {
+          showToast(`✅ CSV tersalin! ${filtered.length} data`, 'success');
+        }).catch(() => {
+          showToast('⚠️ Gunakan download Excel', 'error');
+        });
+      } catch (err) {
+        showToast('❌ Error', 'error');
+      }
+    }
+
+    function switchDashboardTab(button, tabName) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      
+      const tab = document.getElementById('tab-' + tabName);
+      if (tab) tab.classList.add('active');
+      button.classList.add('active');
+      
+      if (tabName === 'analytics') setTimeout(() => updateCharts(), 100);
+    }
+
+    function setWave(wave) {
+      currentWave = wave;
+      document.getElementById('admin-current-wave').textContent = wave;
+      document.getElementById('current-active-wave').textContent = wave.replace('Gelombang ', '');
+      showToast(`✅ ${wave} aktif`, 'success');
+    }
+
+    function updateCharts() {
+      if (!isLoggedIn || registrationData.length === 0) return;
+
+      const statusData = {
+        'Menunggu': registrationData.filter(r => r && r.status_pendaftaran === 'Menunggu').length,
+        'Diterima': registrationData.filter(r => r && r.status_pendaftaran === 'Diterima').length,
+        'Ditolak': registrationData.filter(r => r && r.status_pendaftaran === 'Ditolak').length
+      };
+
+      if (statusChart) statusChart.destroy();
+      const ctxStatus = document.getElementById('status-chart');
+      if (ctxStatus) {
+        statusChart = new Chart(ctxStatus, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(statusData),
+            datasets: [{ data: Object.values(statusData), backgroundColor: ['#fbbf24', '#10b981', '#ef4444'], borderColor: 'white', borderWidth: 2 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      const jurusanMap = {};
+      registrationData.forEach(r => { if (r && r.jurusan_pilihan_1) jurusanMap[r.jurusan_pilihan_1] = (jurusanMap[r.jurusan_pilihan_1] || 0) + 1; });
+      const topJurusan = Object.entries(jurusanMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      if (jurusanChart) jurusanChart.destroy();
+      const ctxJurusan = document.getElementById('jurusan-chart');
+      if (ctxJurusan) {
+        jurusanChart = new Chart(ctxJurusan, {
+          type: 'bar',
+          data: {
+            labels: topJurusan.map(j => j[0].substring(0, 15) + '...'),
+            datasets: [{ label: 'Pendaftar', data: topJurusan.map(j => j[1]), backgroundColor: '#0052a3', borderRadius: 8 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
+        });
+      }
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById('login_username').value;
+      const password = document.getElementById('login_password').value;
+      
+      if (username === 'admin' && password === 'Harapan01') {
+        isLoggedIn = true;
+        showToast('✅ Login sukses', 'success');
+        loadFromLocalStorage();
+        showPage('dashboard');
+      } else {
+        showToast('❌ Username atau password salah', 'error');
+      }
+    }
+
+    function handleLogout() {
+      isLoggedIn = false;
+      showToast('👋 Logout', 'info');
+      showPage('home');
+    }
+
+    (() => {
+      loadJurusanOptions();
+      renderJurusanPage();
+      showStep(1);
+    })();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cfcaea546dc289f',t:'MTc3MTQwODg3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
